@@ -966,6 +966,7 @@ parse_overlay_config(struct overlay_params *params,
    SPDLOG_DEBUG("Version: {}", MANGOHUD_VERSION);
    std::vector<int> default_preset = {-1, 0, 1, 2, 3, 4};
    auto preset = std::move(params->preset);
+   int control = params->control;
    *params = {};
    params->preset = use_existing_preset ? std::move(preset) : default_preset;
    set_param_defaults(params);
@@ -1043,6 +1044,9 @@ parse_overlay_config(struct overlay_params *params,
       HUDElements.ordered_functions.clear();
       parse_overlay_env(params, env, true, false);
    }
+
+   if (params->control < 0)
+      params->control = control;
 
    // If fps_only param is enabled disable legacy_layout
    if (params->enabled[OVERLAY_PARAM_ENABLED_fps_only])
