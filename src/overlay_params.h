@@ -282,7 +282,7 @@ enum overlay_param_enabled {
 struct overlay_params {
    bool enabled[OVERLAY_PARAM_ENABLED_MAX];
    enum overlay_param_position position;
-   int control = -1;
+   int control;
    uint32_t fps_sampling_period; /* ns */
    std::vector<float> fps_limit;
    enum fps_limit_method fps_limit_method;
