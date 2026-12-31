@@ -12,6 +12,7 @@ jobs:
     container:
       image: registry.fedoraproject.org/fedora:45
     strategy:
+      fail-fast: false
       matrix:
         include:
         - {lib: lib64, arch: x86_64, flag: -m64}
@@ -23,7 +24,7 @@ jobs:
         # no libtracefs: Bazzite doesn't ship it
         dnf -y install git meson ninja-build gcc gcc-c++ glslang python3-mako unzip wget \
           glibc-devel$a libgcc$a libstdc++-devel$a libstdc++-static$a libX11-devel$a libxkbcommon-devel$a \
-          wayland-devel$a wayland-protocols-devel mesa-libGL-devel$a libdrm-devel$a vulkan-headers dbus-devel$a libcap-devel$a
+          wayland-devel$a wayland-protocols-devel mesa-libGL-devel$a libdrm-devel$a vulkan-headers vulkan-loader-devel$a dbus-devel$a libcap-devel$a
     - uses: actions/checkout@v4
     - name: Configure
       env:
