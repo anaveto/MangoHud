@@ -1,0 +1,44 @@
+name: MangoHud's library for Bazzite
+
+# Builds the library that games load, on Fedora 45 (Bazzite's base), for 64-bit and 32-bit programs.
+on:
+  push:
+    branches: [ci/claw-library]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: registry.fedoraproject.org/fedora:45
+    strategy:
+      matrix:
+        include:
+        - {lib: lib64, arch: x86_64, flag: -m64}
+        - {lib: lib, arch: i686, flag: -m32}
+    steps:
+    - name: Install dependencies
+      run: |
+        a=.${{ matrix.arch }}
+        # no libtracefs: Bazzite doesn't ship it
+        dnf -y install git meson ninja-build gcc gcc-c++ glslang python3-mako unzip wget \
+          glibc-devel$a libgcc$a libstdc++-devel$a libstdc++-static$a libX11-devel$a libxkbcommon-devel$a \
+          wayland-devel$a wayland-protocols-devel mesa-libGL-devel$a libdrm-devel$a vulkan-headers dbus-devel$a libcap-devel$a
+    - uses: actions/checkout@v4
+    - name: Configure
+      env:
+        CC: gcc ${{ matrix.flag }}
+        CXX: g++ ${{ matrix.flag }}
+        PKG_CONFIG_LIBDIR: /usr/${{ matrix.lib }}/pkgconfig:/usr/share/pkgconfig
+      run: |
+        meson setup build --prefix=/usr --libdir=${{ matrix.lib }} --buildtype=release --strip -Dwith_mangohud_next=false \
+          -Dwith_server=false -Dwith_xnvctrl=disabled -Dmangoplot=disabled -Dtests=disabled -Dinclude_doc=false
+    - name: Build
+      run: |
+        meson compile -C build
+        DESTDIR=$PWD/out meson install -C build
+        find out -type f | xargs file
+    - uses: actions/upload-artifact@v4
+      with:
+        name: mangohud-${{ matrix.lib }}
+        path: out/usr/${{ matrix.lib }}/mangohud
